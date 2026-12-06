@@ -4,7 +4,7 @@ module.exports = {
   url: 'https://blog.jhuizy.com',
   pathPrefix: '/',
   title: 'Blog by Jordan Huizenga',
-  subtitle: 'Articles written by me, mostly about software development',
+  subtitle: 'I am a technical leader currently based in Tasmania, Australia. Passionate about all things technology, software, hardware, AI and beyond.',
   copyright: '© All rights reserved.',
   disqusShortname: '',
   postsPerPage: 4,
@@ -16,7 +16,7 @@ module.exports = {
       path: '/'
     },
     {
-      label: 'About me',
+      label: 'About',
       path: '/pages/about'
     },
     {
@@ -27,7 +27,7 @@ module.exports = {
   author: {
     name: 'Jordan Huizenga',
     photo: '/photo.jpg',
-    bio: 'Articles written by me, mostly about software development.',
+    bio: 'I am a technical leader currently based in Tasmania, Australia. Passionate about all things technology, software, hardware, AI and beyond.',
     contacts: {
       email: 'jhuizenga99+website@gmail.com',
       facebook: '',

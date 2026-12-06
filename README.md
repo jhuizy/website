@@ -1,12 +1,12 @@
 # Website
 
-My personal website for blogging, built with [gatsby](https://www.gatsbyjs.org/) using the [lumen starter](https://www.gatsbyjs.org/starters/alxshelepenok/gatsby-starter-lumen/).
+My personal website and writing, built as a dependency-free static site with HTML, CSS and Node.js.
 
 # Development
 
-To spin up a development instance, simply run `yarn && yarn develop` to install dependencies and launch the gastby development server. This assumes you have yarn installed, if you prefer the nix approach of doing things you can run it via the nix shell using `nix-shell --command "yarn develop"`
+Edit the files in `site/` directly. To create the deployable site, run `npm run build`; the generated files are written to `dist/`.
 
 # Deployment
 
-The site is deployed via netlify automatically on pushes to master. It can be configured in the [netlify.toml](./netlify.toml) configuration file.
+The site is deployed via Netlify on pushes to master. Netlify serves the generated `dist/` directory, configured in [netlify.toml](./netlify.toml).
 

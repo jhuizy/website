@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="How to set up continuous integration and deployment for a Jekyll blog using AWS tools.">
+  <meta property="og:image" content="/media/cicd-header.jpeg"><meta name="theme-color" content="#f7f3e8">
+  <title>CI/CD for Jekyll websites — Jordan Huizenga</title><link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header wrap"><a class="wordmark" href="/" aria-label="Jordan Huizenga home">JH<span>.</span></a><nav aria-label="Main navigation"><a href="/">Writing</a><a href="/pages/about/">About</a><a href="/pages/contacts/">Contact</a></nav></header>
+  <main id="main" class="wrap article-page">
+    <a class="text-link back-link" href="/">← All writing</a>
+    <header class="article-header"><p class="eyebrow">DevOps <span class="eyebrow-separator">/</span> 09 April 2018</p><h1>CI/CD for Jekyll websites</h1></header>
+    <article class="prose">
+      <h2>Intro</h2>
+      <p>I am going to show you how easy it is to set up a simple pipeline that will be able to automatically deploy the latest changes of your Jekyll website every time you push to master. This ensures that the latest deployed copy of your website is always in sync with the master branch, and simplifies it by controlling deployment with familiar git tools.</p>
+      <h2>Pre-requisites</h2>
+      <p>To follow along you will need:</p>
+      <ul><li>A Jekyll blog, with the source code stored on GitHub (CodeCommit works too, but there is no integration for other VCS providers).</li><li>A deployment target for the blog (I am deploying to S3).</li><li>An AWS account.</li></ul>
+      <h2>Deploying the site</h2>
+      <p>To deploy my blog I have to create an S3 bucket with website hosting enabled. Follow <a href="https://docs.aws.amazon.com/AmazonS3/latest/dev/EnableWebsiteHosting.html">AWS’s website hosting instructions</a>.</p>
+      <p>Then deploy the website by running:</p>
+      <div class="code-sample"><div class="code-toolbar"><span class="visually-hidden copy-status" aria-live="polite"></span><button class="copy-button" type="button" aria-label="Copy deployment command">Copy</button></div><pre tabindex="0" aria-label="Shell command to build and deploy a Jekyll website"><code><span class="syntax-command">jekyll build</span> &amp;&amp; <span class="syntax-command">aws s3 sync</span> _site <span class="syntax-variable">s3://&lt;my-bucket-name&gt;</span></code></pre></div>
+      <p>This requires the correct AWS credentials whenever I run the command, and I still have to invoke it manually for each update. AWS CodePipeline can automate this.</p>
+      <h2>Automating the deployment</h2>
+      <p>First, create a <code>buildspec.yml</code> file to tell the pipeline how to build the site. By convention, keep it in the root of the project directory:</p>
+      <div class="code-sample"><div class="code-toolbar"><span class="visually-hidden copy-status" aria-live="polite"></span><button class="copy-button" type="button" aria-label="Copy build specification">Copy</button></div><pre tabindex="0" aria-label="YAML build specification"><code><span class="syntax-key">version</span>: <span class="syntax-value">0.2</span>
+<span class="syntax-key">phases</span>:
+  <span class="syntax-key">install</span>:
+    <span class="syntax-key">commands</span>:
+      - <span class="syntax-command">gem install jekyll</span>
+  <span class="syntax-key">pre_build</span>:
+    <span class="syntax-key">commands</span>:
+      - <span class="syntax-command">bundle install</span>
+  <span class="syntax-key">build</span>:
+    <span class="syntax-key">commands</span>:
+      - <span class="syntax-command">echo</span> <span class="syntax-value">"Building site"</span>
+      - <span class="syntax-variable">JEKYLL_ENV=production</span> <span class="syntax-command">jekyll build</span>
+      - <span class="syntax-command">echo</span> <span class="syntax-value">"Copying to S3"</span>
+      - <span class="syntax-command">aws s3 sync</span> _site s3://<span class="syntax-variable">$BUCKET_NAME</span>
+      - <span class="syntax-command">echo</span> <span class="syntax-value">"Success"</span></code></pre></div>
+      <p>Now, set up AWS CodePipeline and CodeBuild to run on each push to master. I use CloudFormation to template the pipeline so I can provision and update AWS resources. I save the template under <code>ci/cicd.yml</code>. The template is available in <a href="https://github.com/jhuizy/website/tree/master/ci/cicd.yml">this website’s repository</a>.</p>
+      <p>The template provisions a CodePipeline with a source stage and a build stage. The source stage triggers based on the template parameters. The build stage delegates to <code>buildspec.yml</code>, and the bucket is set as a parameter.</p>
+      <p>Given the template is located at <code>ci/cicd.yml</code>, deploy it like this:</p>
+      <div class="code-sample"><div class="code-toolbar"><span class="visually-hidden copy-status" aria-live="polite"></span><button class="copy-button" type="button" aria-label="Copy CloudFormation deployment command">Copy</button></div><pre tabindex="0" aria-label="AWS CloudFormation deployment command"><code><span class="syntax-command">aws cloudformation deploy</span> \
+  <span class="syntax-key">--stack-name</span> website-cicd \
+  <span class="syntax-key">--capabilities</span> CAPABILITY_NAMED_IAM \
+  <span class="syntax-key">--template-file</span> ci/cicd.yml \
+  <span class="syntax-key">--parameter-overrides</span> \
+      <span class="syntax-variable">GithubBranch</span>=master \
+      <span class="syntax-variable">GithubRepo</span>=&lt;Your repo&gt; \
+      <span class="syntax-variable">GithubOwner</span>=&lt;Your github username&gt; \
+      <span class="syntax-variable">GithubToken</span>=&lt;Your github token&gt; \
+      <span class="syntax-variable">BucketName</span>=&lt;Bucket to deploy to&gt;</code></pre></div>
+      <p>Once that has completed, pushing changes to the blog will deploy them to the specified S3 bucket.</p>
+      <h2>Conclusion</h2>
+      <p>It is straightforward to add CI/CD for a Jekyll site using AWS CodePipeline. It can be extended to many kinds of projects, since most of the work lives in <code>buildspec.yml</code>.</p>
+    </article>
+    <footer class="article-end"><span>Written by Jordan Huizenga</span><a class="text-link" href="/">More writing →</a></footer>
+  </main>
+  <footer class="site-footer wrap"><span>© <span class="year">2026</span> Jordan Huizenga</span><div><a href="https://github.com/jhuizy">GitHub ↗</a><a href="https://www.linkedin.com/in/jordan-huizenga-610bab101/">LinkedIn ↗</a></div></footer>
+  <script>document.querySelector('.year').textContent = new Date().getFullYear();</script>
+  <script src="/scripts/copy-code.js" defer></script>
+</body>
+</html>
