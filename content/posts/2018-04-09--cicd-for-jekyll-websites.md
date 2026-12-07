@@ -1,5 +1,5 @@
 ---
-title: CICD for Jekyll Websites
+title: CI/CD for Jekyll websites
 template: "post"
 draft: false
 date: 2018-04-09
@@ -30,8 +30,11 @@ In order to deploy my blog I have to create an S3 bucket with website setup. Thi
 - Create the bucket by running the command `aws s3 mb s3://<my-bucket-name>`
 - Setup the website configuration on the bucket: [details here](https://docs.aws.amazon.com/AmazonS3/latest/dev/EnableWebsiteHosting.html)
 
-Now in order to deploy the website, all I have to do is run the following
-`jekyll build && aws s3 sync _site s3://<my-bucket-name>`
+Now in order to deploy the website, all I have to do is run the following:
+
+```bash
+jekyll build && aws s3 sync _site s3://<my-bucket-name>
+```
 
 Unfortunately, this requires that I have the correct AWS credentials whenever I run this command, and I still have to invoke it manually each time there's an update.
 So, using AWS CodePipeline I can set this up automatically!
@@ -42,7 +45,7 @@ By convention, it's easier if you keep this file in the root of your project dir
 
 The `buildspec.yml`
 
-```
+```yaml
 version: 0.2
 phases:
   install:
@@ -68,7 +71,7 @@ The template will provision a CodePipeline with a source stage and a build stage
 
 Given the template is located at `ci/cicd.yml`, you can deploy the template as follows:
 
-```
+```bash
 aws cloudformation deploy 
   --stack-name website-cicd \
   --capabilities CAPABILITY_NAMED_IAM \

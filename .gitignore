@@ -1,9 +1,6 @@
 node_modules/
-.cache/
-public/
 dist/
 npm-debug.log
-.eslintcache
-.gatsby-context.js
 .idea
-gatsby-starter-lumen.iml
+*.log
+.DS_Store

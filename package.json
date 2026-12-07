@@ -3,5 +3,10 @@
   "version": "1.0.0",
   "private": true,
   "description": "Jordan Huizenga's personal website and writing.",
-  "scripts": { "build": "node scripts/build-site.js" }
+  "scripts": {
+    "build": "node scripts/build-site.js"
+  },
+  "dependencies": {
+    "marked": "^18.4.0"
+  }
 }
